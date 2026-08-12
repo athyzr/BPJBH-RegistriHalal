@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registri Cek Halal — Pencocokan Massal BPJPH</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0d2b1f;
+    --paper:#f2f4f0;
+    --paper-raised:#ffffff;
+    --line: #d7dcd2;
+    --pine:#0f3d2e;
+    --pine-soft:#e4ede7;
+    --brass:#a9781f;
+    --brass-soft:#f3e6c8;
+    --status-ok:#276749;
+    --status-ok-bg:#e4f2e9;
+    --status-warn:#a9631a;
+    --status-warn-bg:#fbeed9;
+    --status-bad:#a1362b;
+    --status-bad-bg:#f7e4e1;
+    --mono: 'IBM Plex Mono', ui-monospace, monospace;
+    --serif: 'Source Serif 4', Georgia, serif;
+    --sans: 'Inter', -apple-system, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      linear-gradient(180deg, rgba(15,61,46,0.02), rgba(15,61,46,0) 220px),
+      var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    line-height:1.5;
+    padding-bottom:80px;
+  }
+
+  .wrap{max-width:960px;margin:0 auto;padding:0 24px;}
+
+  /* ---- top bar ---- */
+  header.topbar{
+    border-bottom:1px solid var(--line);
+    padding:18px 0;
+  }
+  .topbar-inner{display:flex;align-items:center;justify-content:space-between;}
+  .wordmark{
+    display:flex;align-items:center;gap:10px;
+    font-family:var(--mono);font-size:12.5px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--pine);font-weight:600;
+  }
+  .wordmark .dot{width:7px;height:7px;border-radius:50%;background:var(--brass);}
+  .topbar-meta{font-family:var(--mono);font-size:12px;color:#6b7568;}
+
+  /* ---- hero ---- */
+  .hero{padding:56px 0 40px;border-bottom:1px solid var(--line);}
+  .eyebrow{
+    font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--brass);margin-bottom:14px;
+  }
+  h1{
+    font-family:var(--serif);font-weight:600;font-size:42px;line-height:1.15;
+    margin:0 0 18px;max-width:680px;letter-spacing:-.01em;
+  }
+  h1 em{font-style:italic;color:var(--pine);}
+  .hero p{max-width:560px;color:#3d453f;font-size:16px;margin:0;}
+
+  /* ---- step frame ---- */
+  .step{
+    margin-top:40px;
+    border:1px solid var(--line);
+    background:var(--paper-raised);
+    border-radius:2px;
+    position:relative;
+  }
+  .step-head{
+    display:flex;align-items:center;gap:14px;
+    padding:16px 22px;border-bottom:1px solid var(--line);
+    background:var(--pine-soft);
+  }
+  .step-num{
+    font-family:var(--mono);font-size:12px;font-weight:600;color:var(--pine);
+    border:1px solid var(--pine);border-radius:50%;
+    width:22px;height:22px;display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+  }
+  .step-title{font-family:var(--serif);font-weight:600;font-size:17px;}
+  .step-sub{font-family:var(--mono);font-size:11.5px;color:#5c6a5f;margin-left:auto;text-transform:uppercase;letter-spacing:.06em;}
+  .step-body{padding:24px 22px;}
+  .step.disabled{opacity:.45;pointer-events:none;}
+
+  /* ---- dropzone ---- */
+  .dropzone{
+    border:1.5px dashed #a8b3a3;
+    border-radius:2px;
+    padding:34px 20px;
+    text-align:center;
+    cursor:pointer;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .dropzone:hover, .dropzone.drag{border-color:var(--pine);background:var(--pine-soft);}
+  .dropzone-title{font-family:var(--serif);font-size:17px;margin-bottom:6px;}
+  .dropzone-sub{font-family:var(--mono);font-size:12px;color:#6b7568;}
+  .dropzone input{display:none;}
+
+  .file-chip{
+    display:inline-flex;align-items:center;gap:10px;
+    font-family:var(--mono);font-size:12.5px;
+    background:var(--paper);border:1px solid var(--line);
+    padding:8px 12px;margin-top:14px;border-radius:2px;
+  }
+  .file-chip .n{color:#6b7568;}
+
+  /* ---- field mapping ---- */
+  .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:4px;}
+  @media (max-width:600px){.field-grid{grid-template-columns:1fr;}}
+  label.field-label{
+    display:block;font-family:var(--mono);font-size:11.5px;text-transform:uppercase;
+    letter-spacing:.06em;color:#5c6a5f;margin-bottom:7px;
+  }
+  select, input[type=number], input[type=text]{
+    width:100%;font-family:var(--sans);font-size:14.5px;color:var(--ink);
+    padding:10px 12px;border:1px solid var(--line);border-radius:2px;background:#fff;
+  }
+  select:focus, input:focus{outline:2px solid var(--pine);outline-offset:1px;}
+
+  .preview-table-wrap{margin-top:22px;overflow-x:auto;border:1px solid var(--line);}
+  table.preview{width:100%;border-collapse:collapse;font-size:13px;}
+  table.preview th{
+    text-align:left;font-family:var(--mono);font-size:10.5px;text-transform:uppercase;
+    letter-spacing:.05em;color:#5c6a5f;background:var(--paper);
+    padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap;
+  }
+  table.preview td{padding:9px 12px;border-bottom:1px solid #ecefe9;white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis;}
+  table.preview tr:last-child td{border-bottom:none;}
+  .row-count{font-family:var(--mono);font-size:12px;color:#6b7568;margin-top:10px;}
+
+  /* ---- run settings ---- */
+  .settings-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;}
+  @media (max-width:640px){.settings-grid{grid-template-columns:1fr;}}
+  .hint{font-family:var(--mono);font-size:11px;color:#8b968a;margin-top:6px;}
+  .toggle-row{display:flex;align-items:center;gap:10px;margin-top:2px;}
+  .toggle-row input{width:auto;}
+  .toggle-row span{font-size:13.5px;}
+
+  /* ---- buttons ---- */
+  .btn{
+    font-family:var(--mono);font-size:13px;font-weight:600;letter-spacing:.03em;
+    text-transform:uppercase;padding:12px 22px;border-radius:2px;border:1px solid var(--pine);
+    background:var(--pine);color:#f2f4f0;cursor:pointer;display:inline-flex;align-items:center;gap:8px;
+  }
+  .btn:hover{background:#0c3325;}
+  .btn:disabled{opacity:.4;cursor:not-allowed;}
+  .btn.ghost{background:transparent;color:var(--pine);}
+  .btn.ghost:hover{background:var(--pine-soft);}
+  .btn.brass{background:var(--brass);border-color:var(--brass);color:#2b1f08;}
+  .btn.brass:hover{background:#94661a;}
+
+  .actions-row{display:flex;align-items:center;gap:14px;margin-top:26px;flex-wrap:wrap;}
+  .error-msg{
+    font-family:var(--mono);font-size:12.5px;color:var(--status-bad);
+    background:var(--status-bad-bg);border:1px solid #e2c3bd;padding:10px 14px;margin-top:16px;
+    display:none;
+  }
+  .error-msg.show{display:block;}
+
+  /* ---- ledger / log console ---- */
+  .ledger{
+    background:#0c2119;color:#c9dccb;
+    font-family:var(--mono);font-size:12.5px;line-height:1.65;
+    padding:16px 18px;border-radius:2px;height:260px;overflow-y:auto;
+    white-space:pre-wrap;word-break:break-word;
+  }
+  .ledger .l-idx{color:#6f8a76;margin-right:8px;}
+  .ledger::-webkit-scrollbar{width:8px;}
+  .ledger::-webkit-scrollbar-thumb{background:#294a3b;border-radius:4px;}
+
+  .counters{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px;}
+  .counter{
+    border:1px solid var(--line);padding:14px 16px;text-align:left;background:var(--paper);
+  }
+  .counter .num{font-family:var(--serif);font-size:26px;font-weight:600;}
+  .counter .lbl{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:#5c6a5f;margin-top:2px;}
+  .counter.ok{border-left:3px solid var(--status-ok);}
+  .counter.warn{border-left:3px solid var(--status-warn);}
+  .counter.bad{border-left:3px solid var(--status-bad);}
+
+  .status-line{
+    display:flex;align-items:center;gap:10px;margin-bottom:14px;
+    font-family:var(--mono);font-size:12.5px;color:#5c6a5f;
+  }
+  .pulse{width:8px;height:8px;border-radius:50%;background:var(--brass);animation:pulse 1.4s infinite ease-in-out;}
+  @keyframes pulse{0%,100%{opacity:.35;}50%{opacity:1;}}
+  .pulse.done{animation:none;background:var(--status-ok);}
+  .pulse.err{animation:none;background:var(--status-bad);}
+
+  .stamp{
+    display:none;
+    align-items:center;gap:10px;
+    border:1.5px solid var(--status-ok);color:var(--status-ok);
+    font-family:var(--mono);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;
+    padding:10px 16px;margin-top:18px;
+  }
+  .stamp.show{display:inline-flex;}
+
+  footer{
+    max-width:960px;margin:60px auto 0;padding:20px 24px 0;
+    border-top:1px solid var(--line);
+    font-family:var(--mono);font-size:11.5px;color:#8b968a;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="wordmark"><span class="dot"></span> Registri Cek Halal</div>
+    <div class="topbar-meta">bpjph.halal.go.id / cari-sertifikat</div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Alat pencocokan massal — dijalankan lewat cek_halal.py</div>
+    <h1>Cocokkan seluruh daftar produk anda ke <em>registrasi halal BPJPH</em>, tanpa membuka satu per satu.</h1>
+    <p>Unggah daftar produk (CSV/XLSX), petakan kolomnya, lalu biarkan sistem menelusuri registri BPJPH baris demi baris dan mencatat status kecocokannya.</p>
+  </div>
+</section>
+
+<div class="wrap">
+
+  <!-- STEP 1: UPLOAD -->
+  <div class="step" id="step1">
+    <div class="step-head">
+      <div class="step-num">1</div>
+      <div class="step-title">Unggah daftar produk</div>
+      <div class="step-sub">.csv / .xlsx</div>
+    </div>
+    <div class="step-body">
+      <div class="dropzone" id="dropzone">
+        <div class="dropzone-title">Seret file ke sini, atau klik untuk memilih</div>
+        <div class="dropzone-sub">Kolom nomor sertifikat &amp; nama produk akan terdeteksi otomatis</div>
+        <input type="file" id="fileInput" accept=".csv,.xlsx,.xlsm,.xls">
+      </div>
+      <div id="fileChip"></div>
+      <div class="error-msg" id="uploadError"></div>
+    </div>
+  </div>
+
+  <!-- STEP 2: MAPPING -->
+  <div class="step disabled" id="step2">
+    <div class="step-head">
+      <div class="step-num">2</div>
+      <div class="step-title">Petakan kolom &amp; atur jalannya proses</div>
+      <div class="step-sub" id="rowCountLabel"></div>
+    </div>
+    <div class="step-body">
+      <div class="field-grid">
+        <div>
+          <label class="field-label">Kolom nomor sertifikat (ID)</label>
+          <select id="idColumn"></select>
+        </div>
+        <div>
+          <label class="field-label">Kolom nama produk</label>
+          <select id="produkColumn"></select>
+        </div>
+      </div>
+
+      <div class="preview-table-wrap">
+        <table class="preview" id="previewTable"></table>
+      </div>
+      <div class="row-count" id="rowCountText"></div>
+
+      <div class="field-grid" style="margin-top:28px;grid-template-columns:1fr 1fr 1fr;">
+        <div>
+          <label class="field-label">Jeda antar-baris (detik)</label>
+          <input type="number" id="delay" value="1.5" step="0.5" min="0.5">
+          <div class="hint">Jeda lebih besar = lebih aman dari pemblokiran</div>
+        </div>
+        <div>
+          <label class="field-label">Batasi jumlah baris</label>
+          <input type="number" id="limit" placeholder="semua baris" min="1">
+          <div class="hint">Kosongkan untuk memproses seluruh data</div>
+        </div>
+        <div>
+          <label class="field-label">Mode browser</label>
+          <div class="toggle-row" style="margin-top:10px;">
+            <input type="checkbox" id="headless" checked>
+            <span>Jalankan tanpa tampilan (headless)</span>
+          </div>
+          <div class="hint">Matikan untuk melihat browser saat menelusuri</div>
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <button class="btn brass" id="runBtn">Mulai cek registri</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3: RUN -->
+  <div class="step disabled" id="step3">
+    <div class="step-head">
+      <div class="step-num">3</div>
+      <div class="step-title">Log pencocokan</div>
+      <div class="step-sub" id="progressLabel"></div>
+    </div>
+    <div class="step-body">
+      <div class="status-line"><span class="pulse" id="pulseDot"></span><span id="statusText">Menunggu dimulai…</span></div>
+
+      <div class="counters">
+        <div class="counter ok"><div class="num" id="cOk">0</div><div class="lbl">Cocok persis</div></div>
+        <div class="counter warn"><div class="num" id="cWarn">0</div><div class="lbl">Cocok mirip</div></div>
+        <div class="counter bad"><div class="num" id="cBad">0</div><div class="lbl">Tidak ditemukan</div></div>
+      </div>
+
+      <div class="ledger" id="ledger"></div>
+
+      <div class="stamp" id="stamp">✓ Selesai — hasil siap diunduh</div>
+
+      <div class="actions-row">
+        <button class="btn" id="downloadBtn" style="display:none;">Unduh hasil (.xlsx)</button>
+        <button class="btn ghost" id="resetBtn" style="display:none;">Cek daftar lain</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  Antarmuka ini memanggil <code>cek_halal.py</code> sebagai proses terpisah — skrip aslinya tidak diubah. Sumber data: registri publik BPJPH.
+</footer>
+
+<script>
+  const dropzone = document.getElementById('dropzone');
+  const fileInput = document.getElementById('fileInput');
+  const fileChip = document.getElementById('fileChip');
+  const uploadError = document.getElementById('uploadError');
+  const step2 = document.getElementById('step2');
+  const step3 = document.getElementById('step3');
+  const idColumn = document.getElementById('idColumn');
+  const produkColumn = document.getElementById('produkColumn');
+  const previewTable = document.getElementById('previewTable');
+  const rowCountLabel = document.getElementById('rowCountLabel');
+  const rowCountText = document.getElementById('rowCountText');
+  const runBtn = document.getElementById('runBtn');
+  const ledger = document.getElementById('ledger');
+  const statusText = document.getElementById('statusText');
+  const pulseDot = document.getElementById('pulseDot');
+  const cOk = document.getElementById('cOk');
+  const cWarn = document.getElementById('cWarn');
+  const cBad = document.getElementById('cBad');
+  const progressLabel = document.getElementById('progressLabel');
+  const downloadBtn = document.getElementById('downloadBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const stamp = document.getElementById('stamp');
+
+  let currentJobId = null;
+  let totalRows = 0;
+  let processedRows = 0;
+
+  dropzone.addEventListener('click', () => fileInput.click());
+  ['dragover'].forEach(evt => dropzone.addEventListener(evt, e => { e.preventDefault(); dropzone.classList.add('drag'); }));
+  ['dragleave','drop'].forEach(evt => dropzone.addEventListener(evt, e => { e.preventDefault(); dropzone.classList.remove('drag'); }));
+  dropzone.addEventListener('drop', e => {
+    if (e.dataTransfer.files.length) { fileInput.files = e.dataTransfer.files; handleUpload(e.dataTransfer.files[0]); }
+  });
+  fileInput.addEventListener('change', () => { if (fileInput.files.length) handleUpload(fileInput.files[0]); });
+
+  function showError(msg) {
+    uploadError.textContent = msg;
+    uploadError.classList.add('show');
+  }
+
+  async function handleUpload(file) {
+    uploadError.classList.remove('show');
+    fileChip.innerHTML = `<div class="file-chip">${file.name} <span class="n">(mengunggah…)</span></div>`;
+
+    const form = new FormData();
+    form.append('file', file);
+
+    try {
+      const res = await fetch('/api/upload', { method: 'POST', body: form });
+      const data = await res.json();
+      if (!res.ok) { showError(data.error || 'Gagal mengunggah file.'); fileChip.innerHTML = ''; return; }
+
+      currentJobId = data.job_id;
+      totalRows = data.row_count;
+      fileChip.innerHTML = `<div class="file-chip">${file.name} <span class="n">— ${data.row_count} baris terbaca</span></div>`;
+
+      populateMapping(data);
+      step2.classList.remove('disabled');
+      step2.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (err) {
+      showError('Tidak bisa menghubungi server. Pastikan server Flask sedang berjalan.');
+      fileChip.innerHTML = '';
+    }
+  }
+
+  function populateMapping(data) {
+    idColumn.innerHTML = data.columns.map(c => `<option value="${c}" ${c === data.id_column_guess ? 'selected' : ''}>${c}</option>`).join('');
+    produkColumn.innerHTML = data.columns.map(c => `<option value="${c}" ${c === data.produk_column_guess ? 'selected' : ''}>${c}</option>`).join('');
+
+    rowCountLabel.textContent = `${data.row_count} baris`;
+    rowCountText.textContent = `Menampilkan 5 baris pertama dari ${data.row_count} total baris.`;
+
+    const cols = data.columns;
+    const thead = `<thead><tr>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead>`;
+    const tbody = `<tbody>${data.preview.map(row => `<tr>${cols.map(c => `<td>${row[c] ?? ''}</td>`).join('')}</tr>`).join('')}</tbody>`;
+    previewTable.innerHTML = thead + tbody;
+  }
+
+  runBtn.addEventListener('click', startRun);
+
+  async function startRun() {
+    runBtn.disabled = true;
+    runBtn.textContent = 'Memulai…';
+    step3.classList.remove('disabled');
+    step3.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    ledger.innerHTML = '';
+    cOk.textContent = '0'; cWarn.textContent = '0'; cBad.textContent = '0';
+    processedRows = 0;
+    updateProgressLabel();
+    pulseDot.className = 'pulse';
+    statusText.textContent = 'Menjalankan cek_halal.py…';
+    downloadBtn.style.display = 'none';
+    resetBtn.style.display = 'none';
+    stamp.classList.remove('show');
+
+    const payload = {
+      job_id: currentJobId,
+      id_column: idColumn.value,
+      produk_column: produkColumn.value,
+      delay: parseFloat(document.getElementById('delay').value) || 1.5,
+      headless: document.getElementById('headless').checked,
+      limit: document.getElementById('limit').value ? parseInt(document.getElementById('limit').value) : null,
+    };
+
+    try {
+      const res = await fetch('/api/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        statusText.textContent = data.error || 'Gagal memulai proses.';
+        pulseDot.classList.add('err');
+        runBtn.disabled = false;
+        runBtn.textContent = 'Mulai cek registri';
+        return;
+      }
+      listenToStream(currentJobId);
+    } catch (err) {
+      statusText.textContent = 'Tidak bisa menghubungi server.';
+      pulseDot.classList.add('err');
+      runBtn.disabled = false;
+      runBtn.textContent = 'Mulai cek registri';
+    }
+  }
+
+  function updateProgressLabel() {
+    progressLabel.textContent = totalRows ? `${processedRows}/${totalRows} baris` : '';
+  }
+
+  function appendLedgerLine(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    ledger.appendChild(div);
+    ledger.scrollTop = ledger.scrollHeight;
+  }
+
+  function listenToStream(jobId) {
+    const es = new EventSource(`/api/stream/${jobId}`);
+
+    es.onmessage = (e) => {
+      const payload = JSON.parse(e.data);
+      const line = payload.line;
+      appendLedgerLine(line);
+
+      if (/^\[\d+\/\d+\]/.test(line)) {
+        processedRows += 1;
+        updateProgressLabel();
+      }
+      if (line.includes('Ditemukan (cocok persis)')) cOk.textContent = parseInt(cOk.textContent) + 1;
+      else if (line.includes('cocok mirip')) cWarn.textContent = parseInt(cWarn.textContent) + 1;
+      else if (line.includes('Tidak ditemukan')) cBad.textContent = parseInt(cBad.textContent) + 1;
+    };
+
+    es.addEventListener('done', (e) => {
+      const payload = JSON.parse(e.data);
+      es.close();
+      runBtn.disabled = false;
+      runBtn.textContent = 'Mulai cek registri';
+
+      if (payload.status === 'done' && payload.has_output) {
+        statusText.textContent = 'Selesai.';
+        pulseDot.classList.add('done');
+        stamp.classList.add('show');
+        downloadBtn.style.display = 'inline-flex';
+      } else {
+        statusText.textContent = 'Proses berhenti dengan galat — lihat log di atas.';
+        pulseDot.classList.add('err');
+      }
+      resetBtn.style.display = 'inline-flex';
+    });
+
+    es.onerror = () => {
+      statusText.textContent = 'Koneksi log terputus.';
+      pulseDot.classList.add('err');
+      es.close();
+      runBtn.disabled = false;
+      runBtn.textContent = 'Mulai cek registri';
+      resetBtn.style.display = 'inline-flex';
+    };
+  }
+
+  downloadBtn.addEventListener('click', () => {
+    if (currentJobId) window.location.href = `/api/download/${currentJobId}`;
+  });
+
+  resetBtn.addEventListener('click', () => window.location.reload());
+</script>
+
+</body>
+</html>
