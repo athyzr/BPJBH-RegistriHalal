@@ -241,9 +241,19 @@
     <div class="step-body">
       <div class="dropzone" id="dropzone">
         <div class="dropzone-title">Seret file ke sini, atau klik untuk memilih</div>
-        <div class="dropzone-sub">Kolom nomor sertifikat & nama produk akan terdeteksi otomatis</div>
+        <!-- Diperbarui agar pengguna langsung tahu formatnya -->
+        <div class="dropzone-sub">Pastikan file memiliki kolom: <strong>NAMA, PRODUSEN, ID</strong></div>
         <input type="file" id="fileInput" accept=".csv,.xlsx,.xlsm,.xls">
       </div>
+
+      <!-- Tambahan komponen panduan & opsi unduh template -->
+      <div class="format-info" style="margin-top: 12px; font-size: 13px; color: #555;">
+        <span>💡 <strong>Urutan Kolom:</strong> <code>NAMA</code> | <code>PRODUSEN</code> | <code>ID</code></span>
+        <a href="{{ url_for('static', filename='template.xlsx') }}" download="Template_Produk.xlsx" style="margin-left: 12px; color: #2563eb; text-decoration: underline;">
+          Unduh Contoh Template (.xlsx)
+        </a>
+      </div>
+
       <div id="fileChip"></div>
       <div class="error-msg" id="uploadError"></div>
     </div>
